@@ -19,20 +19,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Instalar Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
       - name: Extraer proyecto
         run: unzip -o BuildAttack-Forge-1.20.1.zip
 
-      - name: Dar permisos a Gradle
-        working-directory: BuildAttack-Forge-1.20.1
-        run: chmod +x gradlew
-
       - name: Compilar BuildAttack
         working-directory: BuildAttack-Forge-1.20.1
-        run: ./gradlew build
+        run: gradle build --no-daemon
 
       - name: Subir archivo JAR
         uses: actions/upload-artifact@v4
         with:
           name: BuildAttack
           path: BuildAttack-Forge-1.20.1/build/libs/*.jar
-
