@@ -1,3 +1,4 @@
+
 name: Build BuildAttack
 
 on:
@@ -20,20 +21,23 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
 
       - name: Instalar Gradle 8.8
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
 
+      - name: Extraer BuildAttack
+        run: unzip -o BuildAttack-Forge-1.20.1.zip -d BuildAttack-Forge-1.20.1
+
       - name: Compilar BuildAttack
+        working-directory: BuildAttack-Forge-1.20.1
         run: gradle build --no-daemon
 
       - name: Subir archivo JAR
         uses: actions/upload-artifact@v4
         with:
           name: BuildAttack
-          path: build/libs/*.jar
+          path: BuildAttack-Forge-1.20.1/build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
