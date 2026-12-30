@@ -1,4 +1,3 @@
-
 name: Build BuildAttack
 
 on:
@@ -11,44 +10,33 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
-
-      - name: Verificar archivo ZIP
+      - name: Extraer proyecto fuente
+        run: unzip -o BuildAttack-Forge-1.20.1.zip -d project
+      - name: Aplicar fuentes actualizadas
         run: |
-          ls -la
-          test -f BuildAttack-Forge-1.20.1.zip
-
-      - name: Extraer BuildAttack
-        run: unzip -o BuildAttack-Forge-1.20.1.zip -d BuildAttack-Forge-1.20.1
-
+          cp patch/com/buildattack/data/RoundRules.java project/src/main/java/com/buildattack/data/
+          cp patch/com/buildattack/data/BuildAttackState.java project/src/main/java/com/buildattack/data/
+          cp patch/com/buildattack/command/BuildAttackCommands.java project/src/main/java/com/buildattack/command/
+          cp patch/com/buildattack/event/BuildAttackHudEvents.java project/src/main/java/com/buildattack/event/
       - name: Instalar Java 17
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Instalar Gradle 8.8
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
-
-      - name: Verificar proyecto
-        working-directory: BuildAttack-Forge-1.20.1
-        run: |
-          ls -la
-          test -f build.gradle
-
-      - name: Compilar BuildAttack
-        working-directory: BuildAttack-Forge-1.20.1
+      - name: Compilar mod Forge
+        working-directory: project
         run: gradle build --no-daemon
-
-      - name: Subir archivo JAR
+      - name: Publicar JAR
         uses: actions/upload-artifact@v4
         with:
-          name: BuildAttack
-          path: BuildAttack-Forge-1.20.1/build/libs/*.jar
+          name: BuildAttack-Forge-1.20.1
+          path: project/build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
