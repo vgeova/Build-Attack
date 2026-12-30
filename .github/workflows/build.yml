@@ -21,6 +21,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Instalar Gradle 8.8
         uses: gradle/actions/setup-gradle@v4
